@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #06080f;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #06080f;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.35);
+  }
+}
+
+@keyframes cyanSpotlight {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.7), 0 0 24px rgba(34, 211, 238, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.35), 0 0 34px rgba(34, 211, 238, 0.4);
+  }
+}
+
+.animate-cyan-spotlight {
+  animation: cyanSpotlight 1.4s ease-in-out infinite;
+}

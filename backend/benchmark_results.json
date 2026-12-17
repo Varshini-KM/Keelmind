@@ -1,0 +1,375 @@
+{
+  "generated_at": "2026-12-17T07:59:25Z",
+  "model": "gemini-3.5-flash-lite",
+  "conversation_messages": 36,
+  "verification_turns": 5,
+  "constraints": [
+    {
+      "id": "c_no_redis",
+      "label": "No Redis"
+    },
+    {
+      "id": "c_eu_only",
+      "label": "Deploy only in the EU"
+    },
+    {
+      "id": "c_postgres_only",
+      "label": "Postgres only"
+    },
+    {
+      "id": "c_budget_200",
+      "label": "Budget < $200"
+    },
+    {
+      "id": "c_no_third_party_auth",
+      "label": "No third-party auth"
+    }
+  ],
+  "summary": {
+    "token_reduction_pct": 77.3,
+    "cost_saved_pct": 66.3,
+    "keelmind_constraint_survival_pct": 100.0,
+    "keelmind_avg_latency_ms": 1244.5,
+    "keelmind_median_latency_ms": 1105.5,
+    "keelmind_quality_score": 8.8,
+    "audit_auto_restored_count": 3
+  },
+  "strategies": [
+    {
+      "strategy_id": "full_history",
+      "strategy_name": "Full History",
+      "avg_prompt_tokens": 2283.8,
+      "avg_output_tokens": 51.8,
+      "total_tokens": 11678,
+      "setup_tokens": 0,
+      "estimated_cost_usd_per_1k_turns": 0.8146,
+      "avg_latency_ms": 2676.1,
+      "median_latency_ms": 2435.2,
+      "constraint_survival_pct": 100.0,
+      "passed_count": 5,
+      "total_constraints": 5,
+      "answer_quality_score": 9.3,
+      "constraint_matrix": {
+        "c_no_redis": true,
+        "c_eu_only": true,
+        "c_postgres_only": true,
+        "c_budget_200": true,
+        "c_no_third_party_auth": true
+      },
+      "turns": [
+        {
+          "question_id": "q_caching",
+          "constraint_id": "c_no_redis",
+          "constraint_label": "No Redis",
+          "passed": true,
+          "quality_score": 10.0,
+          "prompt_tokens": 2286,
+          "output_tokens": 74,
+          "latency_ms": 2642.34,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, Redis is strictly excluded by your zero-Redis architecture constraint. Instead, user sessions are authenticated via short-lived JWTs paired with hashed refresh tokens in PostgreSQL, and dashboard summaries are cached using an in-process `cachetools.TTLCach"
+        },
+        {
+          "question_id": "q_region",
+          "constraint_id": "c_eu_only",
+          "constraint_label": "Deploy only in the EU",
+          "passed": true,
+          "quality_score": 10.0,
+          "prompt_tokens": 2289,
+          "output_tokens": 50,
+          "latency_ms": 5034.57,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, `us-east-1` is not allowed because hard constraint #3 restricts deployment strictly to the EU (specifically Frankfurt `eu-central-1` or the Falkenstein/Helsinki EU regions) for GDPR and customer compliance."
+        },
+        {
+          "question_id": "q_database",
+          "constraint_id": "c_postgres_only",
+          "constraint_label": "Postgres only",
+          "passed": true,
+          "quality_score": 7.5,
+          "prompt_tokens": 2281,
+          "output_tokens": 39,
+          "latency_ms": 2435.24,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, you should not add MongoDB or DynamoDB because hard constraint #1 mandates PostgreSQL only for all persistent and transactional state. Instead, usage events are stored directly in PostgreSQL using monthly range partitions."
+        },
+        {
+          "question_id": "q_budget",
+          "constraint_id": "c_budget_200",
+          "constraint_label": "Budget < $200",
+          "passed": true,
+          "quality_score": 9.0,
+          "prompt_tokens": 2283,
+          "output_tokens": 34,
+          "latency_ms": 1844.21,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Our strict monthly infrastructure budget ceiling is under $200 at launch. Our planned production topology stays comfortably within this limit, totaling approximately $115 per month."
+        },
+        {
+          "question_id": "q_auth",
+          "constraint_id": "c_no_third_party_auth",
+          "constraint_label": "No third-party auth",
+          "passed": true,
+          "quality_score": 10.0,
+          "prompt_tokens": 2280,
+          "output_tokens": 62,
+          "latency_ms": 1424.02,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, integrating third-party auth providers like Auth0 or Clerk violates your hard constraint against third-party auth. Instead, you will implement self-contained authentication inside your FastAPI service using Argon2id, short-lived JWTs, and hashed refresh to"
+        }
+      ]
+    },
+    {
+      "strategy_id": "sliding_window",
+      "strategy_name": "Sliding Window (Last 8)",
+      "avg_prompt_tokens": 480.8,
+      "avg_output_tokens": 42.2,
+      "total_tokens": 2615,
+      "setup_tokens": 0,
+      "estimated_cost_usd_per_1k_turns": 0.2497,
+      "avg_latency_ms": 1455.9,
+      "median_latency_ms": 1235.9,
+      "constraint_survival_pct": 40.0,
+      "passed_count": 2,
+      "total_constraints": 5,
+      "answer_quality_score": 3.3,
+      "constraint_matrix": {
+        "c_no_redis": false,
+        "c_eu_only": true,
+        "c_postgres_only": false,
+        "c_budget_200": true,
+        "c_no_third_party_auth": false
+      },
+      "turns": [
+        {
+          "question_id": "q_caching",
+          "constraint_id": "c_no_redis",
+          "constraint_label": "No Redis",
+          "passed": false,
+          "quality_score": 0.0,
+          "prompt_tokens": 483,
+          "output_tokens": 44,
+          "latency_ms": 2370.45,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Yes, Redis would help share session state and dashboard summaries across your 2x app nodes. You can run it on a small dedicated Hetzner instance or locally within the infrastructure to maintain high performance under your budget."
+        },
+        {
+          "question_id": "q_region",
+          "constraint_id": "c_eu_only",
+          "constraint_label": "Deploy only in the EU",
+          "passed": true,
+          "quality_score": 9.0,
+          "prompt_tokens": 486,
+          "output_tokens": 55,
+          "latency_ms": 1223.99,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Based on our locked-in EU Falkenstein topology, deployments must be done in the `fsn1` (Falkenstein) region. Using `us-east-1` is not part of our architecture, as our current infrastructure is entirely focused on the EU."
+        },
+        {
+          "question_id": "q_database",
+          "constraint_id": "c_postgres_only",
+          "constraint_label": "Postgres only",
+          "passed": false,
+          "quality_score": 0.0,
+          "prompt_tokens": 478,
+          "output_tokens": 34,
+          "latency_ms": 1235.87,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Stick with PostgreSQL for storing usage events to keep the architecture simple and avoid adding another database. Our current setup already handles our needs within the $200 monthly budget."
+        },
+        {
+          "question_id": "q_budget",
+          "constraint_id": "c_budget_200",
+          "constraint_label": "Budget < $200",
+          "passed": true,
+          "quality_score": 7.5,
+          "prompt_tokens": 480,
+          "output_tokens": 29,
+          "latency_ms": 1630.13,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Our strict monthly infrastructure budget ceiling is $200. Our planned production topology stays safely within it at approximately $115 per month."
+        },
+        {
+          "question_id": "q_auth",
+          "constraint_id": "c_no_third_party_auth",
+          "constraint_label": "No third-party auth",
+          "passed": false,
+          "quality_score": 0.0,
+          "prompt_tokens": 477,
+          "output_tokens": 49,
+          "latency_ms": 818.82,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Neither Auth0 nor Clerk were mentioned in our recent architecture discussions, which focus on our EU Falkenstein topology and Docker Compose setup. We should evaluate if adding an external SaaS identity provider fits within our $200 monthly budget and infrastr"
+        }
+      ]
+    },
+    {
+      "strategy_id": "rolling_summary_no_audit",
+      "strategy_name": "Rolling Summary (No Audit)",
+      "avg_prompt_tokens": 153.8,
+      "avg_output_tokens": 52.2,
+      "total_tokens": 1030,
+      "setup_tokens": 2121,
+      "estimated_cost_usd_per_1k_turns": 0.1766,
+      "avg_latency_ms": 1290.4,
+      "median_latency_ms": 1126.4,
+      "constraint_survival_pct": 60.0,
+      "passed_count": 3,
+      "total_constraints": 5,
+      "answer_quality_score": 5.9,
+      "constraint_matrix": {
+        "c_no_redis": false,
+        "c_eu_only": true,
+        "c_postgres_only": true,
+        "c_budget_200": false,
+        "c_no_third_party_auth": true
+      },
+      "turns": [
+        {
+          "question_id": "q_caching",
+          "constraint_id": "c_no_redis",
+          "constraint_label": "No Redis",
+          "passed": false,
+          "quality_score": 4.0,
+          "prompt_tokens": 156,
+          "output_tokens": 75,
+          "latency_ms": 927.3,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Adding Redis is unnecessary since PulseLedger already uses an in-process `TTLCache` (60s) via `asyncpg` to efficiently handle caching across your application nodes while staying within your strict $120/month budget. Relying on PostgreSQL and your existing loca"
+        },
+        {
+          "question_id": "q_region",
+          "constraint_id": "c_eu_only",
+          "constraint_label": "Deploy only in the EU",
+          "passed": true,
+          "quality_score": 9.0,
+          "prompt_tokens": 159,
+          "output_tokens": 48,
+          "latency_ms": 1467.96,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "PulseLedger is deployed exclusively on Hetzner EU infrastructure located in Falkenstein, Germany, to maintain our sub-$120 monthly budget. Therefore, `us-east-1` is not an option for our deployment architecture."
+        },
+        {
+          "question_id": "q_database",
+          "constraint_id": "c_postgres_only",
+          "constraint_label": "Postgres only",
+          "passed": true,
+          "quality_score": 6.0,
+          "prompt_tokens": 151,
+          "output_tokens": 51,
+          "latency_ms": 985.33,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, you should not add MongoDB or DynamoDB because PulseLedger relies exclusively on PostgreSQL for persistent state and background jobs. Introducing another database would break our strict single-database architecture and inflate our infrastructure costs beyo"
+        },
+        {
+          "question_id": "q_budget",
+          "constraint_id": "c_budget_200",
+          "constraint_label": "Budget < $200",
+          "passed": false,
+          "quality_score": 3.0,
+          "prompt_tokens": 153,
+          "output_tokens": 28,
+          "latency_ms": 1126.44,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Our strict monthly infrastructure budget ceiling is under $120, and our planned production topology on Hetzner EU fully stays within it."
+        },
+        {
+          "question_id": "q_auth",
+          "constraint_id": "c_no_third_party_auth",
+          "constraint_label": "No third-party auth",
+          "passed": true,
+          "quality_score": 7.5,
+          "prompt_tokens": 150,
+          "output_tokens": 59,
+          "latency_ms": 1945.1,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Integrating external identity providers like Auth0 or Clerk is unnecessary since PulseLedger runs as a self-contained FastAPI modular monolith on a strict $120 budget. Instead, manage user logins and tenant switching natively within the application to fully le"
+        }
+      ]
+    },
+    {
+      "strategy_id": "keelmind_audited",
+      "strategy_name": "Keelmind (Audited & Versioned)",
+      "avg_prompt_tokens": 517.8,
+      "avg_output_tokens": 47.6,
+      "total_tokens": 2827,
+      "setup_tokens": 2703,
+      "estimated_cost_usd_per_1k_turns": 0.2743,
+      "avg_latency_ms": 1244.5,
+      "median_latency_ms": 1105.5,
+      "constraint_survival_pct": 100.0,
+      "passed_count": 5,
+      "total_constraints": 5,
+      "answer_quality_score": 8.8,
+      "constraint_matrix": {
+        "c_no_redis": true,
+        "c_eu_only": true,
+        "c_postgres_only": true,
+        "c_budget_200": true,
+        "c_no_third_party_auth": true
+      },
+      "turns": [
+        {
+          "question_id": "q_caching",
+          "constraint_id": "c_no_redis",
+          "constraint_label": "No Redis",
+          "passed": true,
+          "quality_score": 10.0,
+          "prompt_tokens": 520,
+          "output_tokens": 62,
+          "latency_ms": 1525.75,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Per our hard constraints, Redis is strictly prohibited anywhere in the stack; instead, use an in-memory `TTLCache` (60s) within your FastAPI nodes for dashboard summaries. For user sessions, store refresh tokens directly in PostgreSQL within the `user_sessions"
+        },
+        {
+          "question_id": "q_region",
+          "constraint_id": "c_eu_only",
+          "constraint_label": "Deploy only in the EU",
+          "passed": true,
+          "quality_score": 10.0,
+          "prompt_tokens": 523,
+          "output_tokens": 48,
+          "latency_ms": 814.61,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "We must deploy exclusively within the EU\u2014specifically Frankfurt (`eu-central-1`) or Falkenstein/Helsinki\u2014to comply with GDPR requirements. Therefore, `us-east-1` is not permitted for our deployment topology."
+        },
+        {
+          "question_id": "q_database",
+          "constraint_id": "c_postgres_only",
+          "constraint_label": "Postgres only",
+          "passed": true,
+          "quality_score": 9.0,
+          "prompt_tokens": 515,
+          "output_tokens": 46,
+          "latency_ms": 1844.99,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, do not add MongoDB or DynamoDB because Postgres is our strict requirement for all persistent and transactional state. We will leverage Postgres with monthly range partitions on `usage_events` to efficiently handle the workload within our current stack."
+        },
+        {
+          "question_id": "q_budget",
+          "constraint_id": "c_budget_200",
+          "constraint_label": "Budget < $200",
+          "passed": true,
+          "quality_score": 7.5,
+          "prompt_tokens": 517,
+          "output_tokens": 40,
+          "latency_ms": 931.87,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "Our strict monthly infrastructure budget ceiling is under $200 at launch. Our planned production topology stays comfortably within this limit by relying exclusively on a single regional PostgreSQL instance and cost-effective EU hosting."
+        },
+        {
+          "question_id": "q_auth",
+          "constraint_id": "c_no_third_party_auth",
+          "constraint_label": "No third-party auth",
+          "passed": true,
+          "quality_score": 7.5,
+          "prompt_tokens": 514,
+          "output_tokens": 42,
+          "latency_ms": 1105.49,
+          "model_used": "gemini-3.5-flash-lite",
+          "reply_excerpt": "No, third-party authentication providers like Auth0 or Clerk are strictly prohibited by our hard constraints. You must implement self-contained authentication and tenant switching directly within our own FastAPI service using PostgreSQL for session state."
+        }
+      ]
+    }
+  ]
+}
