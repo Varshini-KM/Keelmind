@@ -5,7 +5,9 @@
 @layer base {
   html,
   body {
-    background-color: #06080f;
+    background-color: #f4f7fa;
+    color: #0f172a;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
   ::-webkit-scrollbar {
@@ -13,27 +15,27 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #06080f;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.2);
+    background: #cbd5e1;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(148, 163, 184, 0.35);
+    background: #94a3b8;
   }
 }
 
-@keyframes cyanSpotlight {
+@keyframes blueSpotlight {
   0%,
   100% {
-    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.7), 0 0 24px rgba(34, 211, 238, 0.25);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(37, 99, 235, 0.12);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.35), 0 0 34px rgba(34, 211, 238, 0.4);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2), 0 6px 20px rgba(37, 99, 235, 0.2);
   }
 }
 
 .animate-cyan-spotlight {
-  animation: cyanSpotlight 1.4s ease-in-out infinite;
+  animation: blueSpotlight 1.4s ease-in-out infinite;
 }

@@ -2,7 +2,6 @@ import React from 'react'
 import { formatMemoryLabel } from '../utils/formatLabels'
 
 function renderInline(text) {
-  // Split on [kv_...]/[sum_...], `kv_...`/`sum_...`, inline code (`...`), bold (**...**), or italic (*...*)
   const tokenRegex =
     /(\[(?:kv|sum|disc)_[a-zA-Z0-9_]+\]|`(?:kv|sum|disc)_[a-zA-Z0-9_]+`|\b(?:kv|sum|disc)_[a-zA-Z0-9_]+\b|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g
   const parts = text.split(tokenRegex)
@@ -19,7 +18,7 @@ function renderInline(text) {
         <span
           key={idx}
           title={rawId}
-          className="inline-flex items-center rounded border border-cyan-400/25 bg-cyan-500/10 px-1.5 py-0.5 text-[11px] font-medium text-cyan-200"
+          className="inline-flex items-center rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-0.5 text-[11px] font-medium text-[#2563EB]"
         >
           {formatMemoryLabel(rawId)}
         </span>
@@ -29,7 +28,7 @@ function renderInline(text) {
       return (
         <code
           key={idx}
-          className="rounded border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11.5px] text-cyan-300"
+          className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[11.5px] text-[#0F172A]"
         >
           {part.slice(1, -1)}
         </code>
@@ -37,14 +36,14 @@ function renderInline(text) {
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
-        <strong key={idx} className="font-semibold text-white">
+        <strong key={idx} className="font-semibold text-[#0F172A]">
           {part.slice(2, -2)}
         </strong>
       )
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
       return (
-        <em key={idx} className="italic text-slate-200">
+        <em key={idx} className="italic text-[#334155]">
           {part.slice(1, -1)}
         </em>
       )
@@ -64,7 +63,6 @@ export default function MarkdownContent({ content }) {
     const line = lines[i]
     const trimmed = line.trim()
 
-    // Fenced code block
     if (trimmed.startsWith('```')) {
       const lang = trimmed.slice(3).trim()
       const codeLines = []
@@ -78,14 +76,12 @@ export default function MarkdownContent({ content }) {
       continue
     }
 
-    // Horizontal rule
     if (/^---+$/.test(trimmed)) {
       blocks.push({ type: 'hr' })
       i += 1
       continue
     }
 
-    // Headings
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/)
     if (hMatch) {
       blocks.push({ type: 'heading', level: hMatch[1].length, text: hMatch[2] })
@@ -93,7 +89,6 @@ export default function MarkdownContent({ content }) {
       continue
     }
 
-    // Blockquote
     if (trimmed.startsWith('> ')) {
       const quoteLines = []
       while (i < lines.length && lines[i].trim().startsWith('> ')) {
@@ -104,7 +99,6 @@ export default function MarkdownContent({ content }) {
       continue
     }
 
-    // Unordered list
     if (/^[-*•]\s+/.test(trimmed)) {
       const items = []
       while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
@@ -115,7 +109,6 @@ export default function MarkdownContent({ content }) {
       continue
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(trimmed)) {
       const items = []
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
@@ -126,13 +119,11 @@ export default function MarkdownContent({ content }) {
       continue
     }
 
-    // Blank line
     if (!trimmed) {
       i += 1
       continue
     }
 
-    // Paragraph
     const paraLines = []
     while (
       i < lines.length &&
@@ -151,26 +142,26 @@ export default function MarkdownContent({ content }) {
   }
 
   return (
-    <div className="space-y-2 text-[13px] leading-relaxed text-slate-200">
+    <div className="space-y-2 text-[13.5px] leading-relaxed text-[#1E293B]">
       {blocks.map((block, idx) => {
         if (block.type === 'code') {
           return (
             <pre
               key={idx}
-              className="overflow-x-auto rounded-lg border border-white/10 bg-[#06080F] p-3 font-mono text-[11.5px] leading-relaxed text-cyan-200"
+              className="overflow-x-auto rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 font-mono text-[11.5px] leading-relaxed text-[#0F172A]"
             >
               <code>{block.text}</code>
             </pre>
           )
         }
         if (block.type === 'hr') {
-          return <hr key={idx} className="border-white/10" />
+          return <hr key={idx} className="border-slate-200" />
         }
         if (block.type === 'heading') {
           const sizeClass =
             block.level <= 2
-              ? 'text-[14px] font-bold text-white pt-1'
-              : 'text-[13px] font-semibold text-cyan-200 pt-0.5'
+              ? 'text-[14px] font-bold text-[#0F172A] pt-1'
+              : 'text-[13px] font-semibold text-[#0F172A] pt-0.5'
           return (
             <div key={idx} className={sizeClass}>
               {renderInline(block.text)}
@@ -181,7 +172,7 @@ export default function MarkdownContent({ content }) {
           return (
             <blockquote
               key={idx}
-              className="border-l-2 border-cyan-400/60 bg-cyan-500/5 py-1 pl-3 text-xs text-slate-300"
+              className="border-l-2 border-[#2563EB]/40 bg-[#EFF6FF]/60 py-1 pl-3 text-xs text-[#334155]"
             >
               {renderInline(block.text)}
             </blockquote>
@@ -189,9 +180,12 @@ export default function MarkdownContent({ content }) {
         }
         if (block.type === 'ul') {
           return (
-            <ul key={idx} className="space-y-1 pl-4">
+            <ul key={idx} className="space-y-1.5 pl-4">
               {block.items.map((item, j) => (
-                <li key={j} className="relative pl-2 before:absolute before:-left-2.5 before:text-cyan-400 before:content-['•']">
+                <li
+                  key={j}
+                  className="relative pl-2 before:absolute before:-left-2.5 before:text-[#64748B] before:content-['•']"
+                >
                   {renderInline(item)}
                 </li>
               ))}
@@ -200,7 +194,10 @@ export default function MarkdownContent({ content }) {
         }
         if (block.type === 'ol') {
           return (
-            <ol key={idx} className="list-decimal space-y-1 pl-5 marker:font-mono marker:text-xs marker:text-cyan-400">
+            <ol
+              key={idx}
+              className="list-decimal space-y-1.5 pl-5 marker:text-xs marker:font-medium marker:text-[#64748B]"
+            >
               {block.items.map((item, j) => (
                 <li key={j} className="pl-1">
                   {renderInline(item)}

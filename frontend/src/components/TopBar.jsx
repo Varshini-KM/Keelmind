@@ -4,7 +4,6 @@ import {
   ShieldAlert,
   Sparkles,
   RotateCcw,
-  GitBranch,
   Layers,
   BarChart3,
   Cpu,
@@ -45,184 +44,178 @@ export default function TopBar({
   }
 
   return (
-    <header className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#080B14]/90 px-4 py-2.5 backdrop-blur-md">
-      {/* Left: Brand + Active Pointer + Segmented View Tabs */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 shadow-[0_0_18px_rgba(34,211,238,0.28)]">
+    <header className="relative z-30 shrink-0 border-b border-slate-200 bg-white">
+      {/* Row 1: Brand + Audit Status + Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-2.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] shadow-[0_1px_2px_rgba(37,99,235,0.25)]">
             <svg
               viewBox="0 0 24 24"
-              className="h-4.5 w-4.5 text-[#06080F]"
+              className="h-4.5 w-4.5 text-white"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.4"
+              strokeWidth="2.3"
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" />
             </svg>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-white">Keelmind</span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-cyan-300">
-                <GitBranch className="h-3 w-3 text-cyan-400" />
-                {activeBranch} @ {activeVersionId}
-              </span>
+          <div className="flex items-center gap-3">
+            <div>
+              <span className="text-[15px] font-bold tracking-tight text-[#0F172A]">Keelmind</span>
+              <p className="text-[11px] font-medium text-[#64748B]">AI Memory Guard</p>
             </div>
-            <p className="text-[11px] text-slate-400">Audited, Versioned Context Memory</p>
+
+            {/* Audit Status Pill */}
+            <button
+              type="button"
+              onClick={onToggleAudit}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                auditEnabled
+                  ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#059669] hover:bg-[#D1FAE5]'
+                  : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7]'
+              }`}
+              title="Toggle Constraint Auditor on compaction and chat checks"
+            >
+              {auditEnabled ? (
+                <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+              ) : (
+                <ShieldAlert className="h-3.5 w-3.5 text-[#F59E0B]" />
+              )}
+              <span>Audit: {auditEnabled ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Segmented View Tabs */}
-        <nav className="ml-1 flex items-center rounded-lg border border-white/10 bg-[#06080F] p-0.5">
+        {/* Right Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <Cpu className="h-3.5 w-3.5 text-[#64748B]" />
+            <label htmlFor="model-select" className="sr-only">
+              Model
+            </label>
+            <select
+              id="model-select"
+              value={model}
+              onChange={(e) => onChangeModel(e.target.value)}
+              className="cursor-pointer bg-transparent text-xs font-medium text-[#0F172A] focus:outline-none"
+            >
+              {MODEL_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id} className="bg-white text-[#0F172A]">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Compact Button */}
+          <div className="relative">
+            <button
+              type="button"
+              disabled={Boolean(busyAction)}
+              onClick={() => setShowCompactModal((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-[#DBEAFE] disabled:opacity-50"
+            >
+              {busyAction === 'compact' ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              Compact
+            </button>
+
+            {showCompactModal && (
+              <form
+                onSubmit={handleCompactSubmit}
+                className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
+              >
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#0F172A]">Create Snapshot</span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      auditEnabled
+                        ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#059669]'
+                        : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                    }`}
+                  >
+                    Audit {auditEnabled ? 'ON' : 'OFF'}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={compactTopic}
+                  onChange={(e) => setCompactTopic(e.target.value)}
+                  placeholder="Snapshot topic label..."
+                  className="mb-3 w-full rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#2563EB] focus:outline-none"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCompactModal(false)}
+                    className="rounded-lg px-2.5 py-1 text-xs font-medium text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                  >
+                    Run Compaction
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Quiet Reset Outline Button */}
+          <button
+            type="button"
+            disabled={Boolean(busyAction)}
+            onClick={onReset}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#334155] transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            {busyAction === 'reset' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RotateCcw className="h-3.5 w-3.5 text-[#64748B]" />
+            )}
+            Reset
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Slim Underline Tabs */}
+      <nav className="flex items-center justify-between border-t border-slate-100 px-5">
+        <div className="flex items-center gap-6">
           <button
             type="button"
             onClick={() => onChangeView('studio')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2 text-xs transition ${
               activeView === 'studio'
-                ? 'bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-white shadow-inner ring-1 ring-white/10'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border-[#2563EB] font-semibold text-[#2563EB]'
+                : 'border-transparent font-medium text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            <Layers className="h-3.5 w-3.5 text-cyan-400" />
+            <Layers className="h-3.5 w-3.5" />
             Memory Studio
           </button>
           <button
             type="button"
             onClick={() => onChangeView('benchmarks')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 border-b-2 py-2 text-xs transition ${
               activeView === 'benchmarks'
-                ? 'bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-white shadow-inner ring-1 ring-white/10'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'border-[#2563EB] font-semibold text-[#2563EB]'
+                : 'border-transparent font-medium text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
-            Evaluation Benchmarks
+            <BarChart3 className="h-3.5 w-3.5" />
+            Benchmarks
           </button>
-        </nav>
-      </div>
-
-      {/* Right: Model Switcher + Audit Toggle + Compact + Reset */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        {/* Model Switcher */}
-        <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0D1220] px-2.5 py-1.5">
-          <Cpu className="h-3.5 w-3.5 text-cyan-400/80" />
-          <label htmlFor="model-select" className="text-[11px] font-medium text-slate-400">
-            Model
-          </label>
-          <select
-            id="model-select"
-            value={model}
-            onChange={(e) => onChangeModel(e.target.value)}
-            className="cursor-pointer bg-transparent font-mono text-xs text-slate-100 focus:outline-none"
-          >
-            {MODEL_OPTIONS.map((opt) => (
-              <option key={opt.id} value={opt.id} className="bg-[#0D1220] text-slate-100">
-                {opt.label}
-              </option>
-            ))}
-          </select>
         </div>
 
-        {/* Audit Mode Pill Toggle */}
-        <button
-          type="button"
-          onClick={onToggleAudit}
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-            auditEnabled
-              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300 shadow-[0_0_18px_rgba(16,185,129,0.2)]'
-              : 'border-rose-500/50 bg-rose-500/15 text-rose-300 shadow-[0_0_18px_rgba(244,63,94,0.2)]'
-          }`}
-          title="Toggle Constraint Auditor on compaction and chat checks"
-        >
-          {auditEnabled ? (
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          ) : (
-            <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-          )}
-          <span>Audit Mode: {auditEnabled ? 'ON' : 'OFF'}</span>
-          <span
-            className={`inline-flex h-4 w-7 items-center rounded-full p-0.5 transition ${
-              auditEnabled ? 'justify-end bg-emerald-500' : 'justify-start bg-rose-500/70'
-            }`}
-          >
-            <span className="h-3 w-3 rounded-full bg-white shadow" />
-          </span>
-        </button>
-
-        {/* Compact Now */}
-        <div className="relative">
-          <button
-            type="button"
-            disabled={Boolean(busyAction)}
-            onClick={() => setShowCompactModal((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-cyan-600 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_16px_rgba(99,102,241,0.3)] transition hover:from-indigo-500 hover:to-cyan-500 disabled:opacity-50"
-          >
-            {busyAction === 'compact' ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" />
-            )}
-            Compact Now
-          </button>
-
-          {showCompactModal && (
-            <form
-              onSubmit={handleCompactSubmit}
-              className="absolute right-0 mt-2 w-72 rounded-xl border border-white/15 bg-[#0D1220]/95 p-3.5 shadow-2xl backdrop-blur-xl"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-white">Create Compacted Snapshot</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                    auditEnabled
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-rose-500/20 text-rose-300'
-                  }`}
-                >
-                  Audit {auditEnabled ? 'ON' : 'OFF'}
-                </span>
-              </div>
-              <input
-                type="text"
-                value={compactTopic}
-                onChange={(e) => setCompactTopic(e.target.value)}
-                placeholder="Snapshot topic label..."
-                className="mb-3 w-full rounded-lg border border-white/10 bg-[#06080F] px-2.5 py-1.5 text-xs text-slate-100 focus:border-cyan-400 focus:outline-none"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowCompactModal(false)}
-                  className="rounded-md px-2.5 py-1 text-xs text-slate-400 hover:text-slate-200"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-500"
-                >
-                  Run Compaction
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        {/* Reset Demo */}
-        <button
-          type="button"
-          disabled={Boolean(busyAction)}
-          onClick={onReset}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0D1220] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.06] disabled:opacity-50"
-        >
-          {busyAction === 'reset' ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <RotateCcw className="h-3.5 w-3.5 text-slate-400" />
-          )}
-          Reset Demo
-        </button>
-      </div>
+        <span className="text-[11px] font-medium text-[#64748B]">
+          {activeBranch} · {activeVersionId}
+        </span>
+      </nav>
     </header>
   )
 }

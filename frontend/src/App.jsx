@@ -6,7 +6,13 @@ import VersionPanel from './components/VersionPanel'
 import ChatPanel from './components/ChatPanel'
 import InspectorPanel from './components/InspectorPanel'
 import EvaluationBenchmarks from './components/EvaluationBenchmarks'
-import { Loader2, AlertCircle, RefreshCw } from 'lucide-react'
+import {
+  Loader2,
+  AlertCircle,
+  RefreshCw,
+  PanelLeftOpen,
+  PanelRightOpen,
+} from 'lucide-react'
 
 export default function App() {
   const [state, setState] = useState(null)
@@ -20,6 +26,8 @@ export default function App() {
   const [latestChatMetrics, setLatestChatMetrics] = useState(null)
   const [mergeConflicts, setMergeConflicts] = useState([])
   const [highlightedMsgId, setHighlightedMsgId] = useState(null)
+  const [showVersionRail, setShowVersionRail] = useState(true)
+  const [showLedger, setShowLedger] = useState(true)
 
   const fetchState = useCallback(async (syncAuditFromVersion = false) => {
     try {
@@ -177,9 +185,9 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#06080F] text-slate-300">
-        <div className="flex items-center gap-2.5 text-sm">
-          <Loader2 className="h-5 w-5 animate-spin text-cyan-400" />
+      <div className="flex h-screen items-center justify-center bg-[#F4F7FA] text-[#64748B]">
+        <div className="flex items-center gap-2.5 text-sm font-medium">
+          <Loader2 className="h-5 w-5 animate-spin text-[#2563EB]" />
           Connecting to Keelmind backend...
         </div>
       </div>
@@ -188,15 +196,15 @@ export default function App() {
 
   if (loadError || !state) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#06080F] p-6">
-        <div className="max-w-md rounded-2xl border border-rose-500/40 bg-[#0D1220] p-6 text-center shadow-[0_0_24px_rgba(244,63,94,0.14)]">
-          <AlertCircle className="mx-auto h-8 w-8 text-rose-400" />
-          <h2 className="mt-3 text-base font-bold text-white">Backend Unreachable</h2>
-          <p className="mt-1.5 text-xs text-slate-400">{loadError}</p>
+      <div className="flex h-screen items-center justify-center bg-[#F4F7FA] p-6">
+        <div className="max-w-md rounded-2xl border border-[#FECACA] bg-[#FFFFFF] p-6 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <AlertCircle className="mx-auto h-8 w-8 text-[#DC2626]" />
+          <h2 className="mt-3 text-base font-bold text-[#0F172A]">Backend Unreachable</h2>
+          <p className="mt-1.5 text-xs text-[#64748B]">{loadError}</p>
           <button
             type="button"
             onClick={() => fetchState(true)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry Connection
@@ -207,7 +215,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#06080F] text-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#F4F7FA] text-[#0F172A]">
       <TopBar
         activeBranch={state.active_branch}
         activeVersionId={state.active_version_id}
@@ -225,42 +233,94 @@ export default function App() {
       {activeView === 'benchmarks' ? (
         <EvaluationBenchmarks model={model} />
       ) : (
-        <main className="grid flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid-cols-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[310px_minmax(0,1fr)_450px] xl:grid-cols-[330px_minmax(0,1fr)_480px]">
-          <VersionPanel
-            versions={state.versions}
-            branches={state.branches}
-            activeVersionId={state.active_version_id}
-            activeBranch={state.active_branch}
-            onRollback={handleRollback}
-            onBranch={handleBranch}
-            onMerge={handleMerge}
-            mergeConflicts={mergeConflicts}
-            onDismissConflicts={() => setMergeConflicts([])}
-            busyAction={busyAction}
-          />
+        <main className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto bg-[#F4F7FA] p-4 lg:flex-row lg:overflow-hidden">
+          {/* Left Panel: Version Commit Rail */}
+          {showVersionRail ? (
+            <div className="w-full shrink-0 lg:h-full lg:min-h-0 lg:w-[290px] xl:w-[310px]">
+              <VersionPanel
+                versions={state.versions}
+                branches={state.branches}
+                activeVersionId={state.active_version_id}
+                activeBranch={state.active_branch}
+                onRollback={handleRollback}
+                onBranch={handleBranch}
+                onMerge={handleMerge}
+                mergeConflicts={mergeConflicts}
+                onDismissConflicts={() => setMergeConflicts([])}
+                busyAction={busyAction}
+                onCollapse={() => setShowVersionRail(false)}
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowVersionRail(true)}
+              title="Open Version Commit Rail"
+              aria-label="Open Version Commit Rail"
+              className="flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 text-[#64748B] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0F172A] lg:h-full lg:w-10 lg:flex-col lg:justify-start lg:py-3.5"
+            >
+              <PanelLeftOpen className="h-4 w-4 shrink-0" />
+              <span className="text-xs font-medium lg:hidden">Open Version Commit Rail</span>
+            </button>
+          )}
 
-          <ChatPanel
-            messages={state.messages}
-            activeVersion={state.active_version}
-            constraintLedger={state.constraint_ledger}
-            latestChatMetrics={latestChatMetrics}
-            onSendMessage={handleSendMessage}
-            onRestoreConstraint={(cid) =>
-              handleEditContext({ action: 'restore_constraint', item_id: cid })
-            }
-            highlightedMsgId={highlightedMsgId}
-            busyAction={busyAction}
-            chatError={chatError}
-            onClearError={() => setChatError('')}
-          />
+          {/* Center Panel: Chat */}
+          <div className="flex-1 min-w-0 lg:h-full lg:min-h-0">
+            <ChatPanel
+              messages={state.messages}
+              activeVersion={state.active_version}
+              constraintLedger={state.constraint_ledger}
+              latestChatMetrics={latestChatMetrics}
+              onSendMessage={handleSendMessage}
+              onRestoreConstraint={(cid) =>
+                handleEditContext({ action: 'restore_constraint', item_id: cid })
+              }
+              highlightedMsgId={highlightedMsgId}
+              busyAction={busyAction}
+              chatError={chatError}
+              onClearError={() => setChatError('')}
+            />
+          </div>
 
-          <InspectorPanel
-            activeVersion={state.active_version}
-            constraintLedger={state.constraint_ledger}
-            onEditContext={handleEditContext}
-            onJumpToMessage={handleJumpToMessage}
-            busyAction={busyAction}
-          />
+          {/* Right Panel: Constraint Ledger & Inspector */}
+          {showLedger ? (
+            <div className="w-full shrink-0 lg:h-full lg:min-h-0 lg:w-[420px] xl:w-[450px]">
+              <InspectorPanel
+                activeVersion={state.active_version}
+                constraintLedger={state.constraint_ledger}
+                onEditContext={handleEditContext}
+                onJumpToMessage={handleJumpToMessage}
+                busyAction={busyAction}
+                onCollapse={() => setShowLedger(false)}
+              />
+            </div>
+          ) : (
+            (() => {
+              const missingCount = (state.active_version?.loss_report || []).filter(
+                (lr) => lr.status === 'silently_dropped'
+              ).length
+              return (
+                <button
+                  type="button"
+                  onClick={() => setShowLedger(true)}
+                  title="Open Constraint Ledger"
+                  aria-label="Open Constraint Ledger"
+                  className="relative flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-2.5 py-2.5 text-[#64748B] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-[#0F172A] lg:h-full lg:w-10 lg:flex-col lg:justify-start lg:gap-2.5 lg:py-3.5"
+                >
+                  <PanelRightOpen className="h-4 w-4 shrink-0" />
+                  <span className="text-xs font-medium lg:hidden">Open Constraint Ledger</span>
+                  {missingCount > 0 && (
+                    <span
+                      title={`${missingCount} missing constraint(s)`}
+                      className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold tabular-nums text-white"
+                    >
+                      {missingCount}
+                    </span>
+                  )}
+                </button>
+              )
+            })()
+          )}
         </main>
       )}
     </div>
