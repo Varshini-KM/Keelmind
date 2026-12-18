@@ -11,40 +11,7 @@ import {
   PanelRightClose,
 } from 'lucide-react'
 import { formatMemoryLabel, formatMessageLabel } from '../utils/formatLabels'
-
-function getConstraintStatus(constraint, activeVersion) {
-  const kept = activeVersion?.items?.kept_verbatim || []
-  const lossReport = activeVersion?.loss_report || []
-
-  const reportEntry = lossReport.find((lr) => lr.constraint_id === constraint.id)
-  if (reportEntry) {
-    if (reportEntry.status === 'silently_dropped') {
-      return { status: 'silently_dropped', label: 'Missing', entry: reportEntry }
-    }
-    if (reportEntry.status === 'auto_restored') {
-      return { status: 'auto_restored', label: 'Auto-Restored', entry: reportEntry }
-    }
-    if (reportEntry.status === 'manually_restored') {
-      return { status: 'verified', label: 'Protected', entry: reportEntry }
-    }
-  }
-
-  const inKept = kept.some((kv) => kv.constraint_id === constraint.id)
-  if (inKept) {
-    return { status: 'verified', label: 'Protected', entry: null }
-  }
-
-  const needle = constraint.text.toLowerCase()
-  const searchable = [
-    ...kept.map((kv) => kv.text?.toLowerCase() || ''),
-    ...(activeVersion?.items?.summarized || []).map((sm) => sm.summary?.toLowerCase() || ''),
-  ]
-  if (searchable.some((txt) => txt.includes(needle))) {
-    return { status: 'verified', label: 'Protected', entry: null }
-  }
-
-  return { status: 'silently_dropped', label: 'Missing', entry: null }
-}
+import { getConstraintStatus } from '../utils/constraintStatus'
 
 function formatShortRef(mid) {
   const m = String(mid).match(/^msg_0*(\d+)$/i)
@@ -92,8 +59,8 @@ export default function InspectorPanel({
     ...getConstraintStatus(c, activeVersion),
   }))
 
-  const missingRules = constraintStatuses.filter((c) => c.status === 'silently_dropped')
-  const healthyRules = constraintStatuses.filter((c) => c.status !== 'silently_dropped')
+  const missingRules = constraintStatuses.filter((c) => c.isMissing)
+  const healthyRules = constraintStatuses.filter((c) => !c.isMissing)
   const visibleRules = showAllRules
     ? [...missingRules, ...healthyRules]
     : [...missingRules, ...healthyRules.slice(0, 2)]
@@ -196,8 +163,9 @@ export default function InspectorPanel({
                 )}
 
                 {status === 'auto_restored' && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
-                    {label}
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
+                    <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
+                    Auto-Restored
                   </span>
                 )}
 
@@ -260,7 +228,7 @@ export default function InspectorPanel({
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span title={kv.id} className="text-xs font-semibold text-[#0F172A]">
-                      {formatMemoryLabel(kv.id)}
+                      {kv.label || formatMemoryLabel(kv.id)}
                     </span>
                     {kv.pinned && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-semibold text-[#059669]">

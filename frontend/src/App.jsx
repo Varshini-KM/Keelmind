@@ -6,6 +6,7 @@ import VersionPanel from './components/VersionPanel'
 import ChatPanel from './components/ChatPanel'
 import InspectorPanel from './components/InspectorPanel'
 import EvaluationBenchmarks from './components/EvaluationBenchmarks'
+import { getVersionMissingCount } from './utils/constraintStatus'
 import {
   Loader2,
   AlertCircle,
@@ -242,6 +243,7 @@ export default function App() {
                 branches={state.branches}
                 activeVersionId={state.active_version_id}
                 activeBranch={state.active_branch}
+                constraintLedger={state.constraint_ledger}
                 onRollback={handleRollback}
                 onBranch={handleBranch}
                 onMerge={handleMerge}
@@ -296,9 +298,10 @@ export default function App() {
             </div>
           ) : (
             (() => {
-              const missingCount = (state.active_version?.loss_report || []).filter(
-                (lr) => lr.status === 'silently_dropped'
-              ).length
+              const missingCount = getVersionMissingCount(
+                state.active_version,
+                state.constraint_ledger
+              )
               return (
                 <button
                   type="button"

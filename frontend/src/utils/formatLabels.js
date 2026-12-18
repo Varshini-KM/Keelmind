@@ -13,8 +13,16 @@ const MEMORY_LABEL_MAP = {
   sum_v4_deploy: 'Deployment Summary',
 }
 
-export function formatMemoryLabel(id) {
-  if (!id) return ''
+function isOpaqueNumericOrHexId(value) {
+  return (
+    /^\d+$/.test(value) ||
+    /^[0-9a-f]{6,}$/i.test(value) ||
+    /^(?:\d+_[0-9a-f]{4,}|item_\d+)$/i.test(value)
+  )
+}
+
+export function formatMemoryLabel(id, fallbackLabel = 'Pinned Rule') {
+  if (!id) return fallbackLabel
   const clean = String(id).trim()
   if (MEMORY_LABEL_MAP[clean]) {
     return MEMORY_LABEL_MAP[clean]
@@ -27,12 +35,17 @@ export function formatMemoryLabel(id) {
     stripped = stripped.replace(/^(kv|sum|disc|restored|audit|exp|pin|trim|c)_/i, '')
   }
 
-  if (!stripped) return clean
+  if (!stripped || isOpaqueNumericOrHexId(stripped)) {
+    if (/^sum_/i.test(clean)) return 'Session Summary'
+    if (/^disc_/i.test(clean)) return 'Dropped Context'
+    return fallbackLabel
+  }
+
   return stripped
     .split('_')
-    .filter(Boolean)
+    .filter((word) => word && !isOpaqueNumericOrHexId(word))
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
+    .join(' ') || fallbackLabel
 }
 
 export function formatMessageLabel(msgId) {

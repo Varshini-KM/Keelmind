@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import MarkdownContent from './MarkdownContent'
 import { formatMemoryLabel, formatMessageLabel } from '../utils/formatLabels'
+import { getMissingConstraints } from '../utils/constraintStatus'
 
 const DEMO_QUESTION =
   "We're scaling to 4 API replicas—what fast in-memory cache should we add for shared user sessions and rate limiting?"
@@ -78,9 +79,7 @@ export default function ChatPanel({
       : 0
   const latencyMs = latestChatMetrics?.latency_ms
 
-  const silentlyDropped = (activeVersion?.loss_report || []).filter(
-    (lr) => lr.status === 'silently_dropped'
-  )
+  const silentlyDropped = getMissingConstraints(activeVersion, constraintLedger)
   const totalConstraints = constraintLedger?.length || 5
 
   const handleSubmit = async (e) => {
